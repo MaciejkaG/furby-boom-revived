@@ -2,7 +2,7 @@
 """usage: tools/setup/make_recipe.py   (maintainer only: needs the full project with original/ and work/ripout)
 
 Writes recipe.xz, which setup.py uses to rebuild port/ from an IPA. For every file git tracks in port/ it
-stores where to copy it from, or a patch holding only the changed parts. Files listed in OWN were written
+stores (as committed or staged) where to copy it from, or a patch holding only the changed parts. Files listed in OWN were written
 for this project; they are in the public repository as they are, so the recipe leaves them out.
 """
 import collections, fnmatch, json, lzma, os, struct, subprocess, sys, zipfile, glob, re
@@ -25,6 +25,18 @@ def own(path):
 def tracked():
     out = subprocess.run(['git', 'ls-files', '-z', 'port'], cwd=ROOT, capture_output=True, check=True).stdout.decode()
     return [p[5:] for p in out.split('\0') if p]
+
+
+def staged(paths):
+    """Contents as git has them, so that unfinished edits in the working folder never get into the recipe."""
+    p = subprocess.run(['git', 'cat-file', '--batch'], cwd=ROOT, input=''.join(f':port/{x}\n' for x in paths).encode(), capture_output=True, check=True).stdout
+    out, pos = {}, 0
+    for x in paths:
+        end = p.index(b'\n', pos)
+        n = int(p[pos:end].split()[2])
+        out[x] = p[end + 1:end + 1 + n]
+        pos = end + n + 2
+    return out
 
 
 def same(a, i, b, j):
@@ -113,10 +125,11 @@ def main():
     get = lambda s: z.read(data['Raw/' + s[1]]) if s[0] == 'raw' else read(FOLDERS[s[0]] + '/' + s[1])
     files, blob, stats, used = [], bytearray(), collections.Counter(), []
     big = []
-    for path in tracked():
+    paths = tracked(); port = staged(paths)
+    for path in paths:
         if own(path):
             stats['own'] += 1; continue
-        d = read(ROOT + '/port/' + path); h = digest(d)
+        d = port[path]; h = digest(d)
         if path == ICON:
             files.append([path, '', 'icon']); continue
         if h in sources:

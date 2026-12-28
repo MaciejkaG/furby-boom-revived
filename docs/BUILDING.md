@@ -81,3 +81,7 @@ Run through `tools/unity.sh`:
 | Unity is killed right at launch | An incomplete Unity install. `tools/recovery/seal.py` checks every file. Reinstall it. |
 | `FURBY_TEAM is not set` | The build was started from Unity instead of `tools/build.sh` |
 | App stops opening after a while | The signing profile expired. Build and install again; saves are kept. |
+
+## Version number
+
+The title screen shows the game version and the version of this project, such as `v1.9.0-R1`. For a new release, raise `Version` in `port/Assets/Scripts/Assembly-CSharp/FurbyRevived.cs`. Leave the 1.9.0 alone: the server's config file name depends on it.

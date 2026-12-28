@@ -43,23 +43,17 @@ It stores nothing about players. The log has the method, path, result and durati
 
 ## Putting it online
 
-Every push to `main` that changes `server/` runs the tests and publishes a container image, `ghcr.io/<owner>/furbyserver`, for Intel and ARM servers (`.github/workflows/server.yml`). It gets the tag `latest` and one per commit, such as `sha-1a2b3c4`, for going back to an older version.
+Every push to `main` that changes `server/` runs the tests and publishes a container image, `ghcr.io/maciejkag/furbyserver`, for Intel and ARM servers (`.github/workflows/server.yml`). It gets the tag `latest` and one per commit, such as `sha-1a2b3c4`, for going back to an older version. The private repository has the same workflow, switched off.
 
 On the server, with Docker installed:
 
-1. Skip this if the image is public. A new image on GitHub starts private; its package settings can change that. For a private one, on GitHub create a *personal access token (classic)* with only the `read:packages` permission, and log in with it. Docker asks for the token as the password:
-
-```bash
-docker login ghcr.io -u YOUR_GITHUB_NAME
-```
-
-2. Copy `server/compose.yaml` there and start it:
+1. Copy `server/compose.yaml` there and start it. The image is public, so no login is needed:
 
 ```bash
 docker compose up -d
 ```
 
-3. Make the web server for `furbyserver.gomola.dev` pass everything to `http://127.0.0.1:8080`. For nginx:
+2. Make the web server for `furbyserver.gomola.dev` pass everything to `http://127.0.0.1:8080`. For nginx:
 
 ```nginx
 location / {
@@ -68,8 +62,8 @@ location / {
 }
 ```
 
-4. In Cloudflare, don't put a browser check, login page or cache in front of it. The game can't solve a challenge, and every answer must repeat the ID from its request. The game also needs HTTPS with a valid certificate; Cloudflare provides that.
-5. Check it. This should print a two-letter country:
+3. In Cloudflare, don't put a browser check, login page or cache in front of it. The game can't solve a challenge, and every answer must repeat the ID from its request. The game also needs HTTPS with a valid certificate; Cloudflare provides that.
+4. Check it. This should print a two-letter country:
 
 ```bash
 curl https://furbyserver.gomola.dev/

@@ -2,7 +2,7 @@
 # To update:     docker compose pull && docker compose up -d
 services:
   furbyserver:
-    image: ghcr.io/OWNER/furbyserver:latest
+    image: ghcr.io/maciejkag/furbyserver:latest
     restart: unless-stopped
     # Only this machine can reach it. The web server in front provides HTTPS.
     ports: ["127.0.0.1:8080:8080"]

@@ -30,7 +30,7 @@ After setup, `port/` is an ordinary Unity project. Git ignores the game files in
 The maintainer keeps the full project in a private repository. There:
 
 1. Commit the change.
-2. Run `tools/setup/make_recipe.py` and commit `recipe.xz`. This needs `original/` and `work/ripout`; see [RECOVERY.md](RECOVERY.md).
+2. Run `tools/setup/make_recipe.py`, which reads what git has, not uncommitted edits, and commit `recipe.xz`. This needs `original/` and `work/ripout`; see [RECOVERY.md](RECOVERY.md).
 3. Run `tools/setup/publish.sh`. It refreshes `work/public`, the public repository, without game files.
 
 A new file written for the project goes into the list `OWN` in `make_recipe.py`, so it is published as it is.

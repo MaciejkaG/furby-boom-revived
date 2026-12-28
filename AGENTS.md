@@ -15,6 +15,7 @@ Read [docs/STATUS.md](docs/STATUS.md) first for the open work, then [docs/PORTIN
 - **Nothing may cost money.** Purchases go through `FurbyFreeStore.cs`, not Apple.
 - **No personal IDs in tracked files.** Device, team and bundle ID live in `local.env`.
 - **Never publish game files.** There are two repositories: a private one with the full project, and a public one without the original's assets and code, which belong to Hasbro and Relentless. Only `tools/setup/publish.sh` fills the public one; see [docs/SETUP.md](docs/SETUP.md). In the public one, never commit anything `setup.py` created.
+- **Commit only your own files.** Several sessions often work in this folder at once. Add files by name, never with `git add -A`.
 - **Always commit an asset together with its `.meta` file.** Other files refer to the ID inside it.
 
 ## Workflow

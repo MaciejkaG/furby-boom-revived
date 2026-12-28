@@ -246,6 +246,7 @@ const aboutPage = `<!doctype html>
 <h1>Furby Boom Revived</h1>
 <p>This server keeps the online parts of a 2014 mobile game working after its own servers were shut down.</p>
 <p>Everything here is free. The server stores no player data.</p>
+<p><a href="https://github.com/MaciejkaG/furby-boom-revived">Source code and instructions on GitHub</a></p>
 <p>This is an unofficial fan project. It is not made or approved by Hasbro or Relentless Software.</p>
 </html>
 `

@@ -79,6 +79,9 @@ func TestCountry(t *testing.T) {
 	if w := do(s, "GET", "/", "", "Accept", "text/html"); w.Code != http.StatusFound {
 		t.Errorf("a browser got %d", w.Code)
 	}
+	if page := do(s, "GET", "/about", "").Body.String(); !strings.Contains(page, "https://github.com/MaciejkaG/furby-boom-revived") {
+		t.Error("the about page has no link to the project")
+	}
 }
 
 func TestGameConfig(t *testing.T) {

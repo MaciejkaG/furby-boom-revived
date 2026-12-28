@@ -1,0 +1,8 @@
+# Recovered files mix CRLF and LF. Keep every byte as it is.
+* -text
+# Keep GitHub's language bar and diffs to code
+port/Assets/**/*.unity linguist-generated
+port/Assets/**/*.prefab linguist-generated
+port/Assets/**/*.asset linguist-generated
+port/Assets/**/*.anim linguist-generated
+port/Assets/**/*.meta linguist-generated

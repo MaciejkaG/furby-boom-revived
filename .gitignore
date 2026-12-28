@@ -1,0 +1,31 @@
+# Personal settings (device, signing team, bundle ID)
+/local.env
+
+# Original game and its raw export: large, and not needed to build. See docs/RECOVERY.md.
+/original/
+
+# Everything generated: Xcode project, builds, logs, screenshots, crash reports
+/work/
+
+# Unity
+/port/Library/
+/port/Temp/
+/port/Logs/
+/port/obj/
+/port/Build*/
+/port/UserSettings/
+/port/.vscode/
+/port/*.csproj
+/port/*.sln
+
+# Other build output
+**/dllfix/obj/
+**/dllfix/bin/
+**/shim/obj/
+**/shim/bin/
+__pycache__/
+.DS_Store
+
+# Game files, made by tools/setup/setup.py from your own copy. Never commit them.
+# The files of this project in port/ are tracked anyway; add a new one with git add -f.
+/port/

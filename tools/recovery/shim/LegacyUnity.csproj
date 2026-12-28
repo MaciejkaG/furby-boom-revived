@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><DebugType>none</DebugType><GenerateAssemblyInfo>true</GenerateAssemblyInfo></PropertyGroup>
+<ItemGroup><Reference Include="/Applications/Unity/Hub/Editor/2022.3.62f3/PlaybackEngines/iOSSupport/Variations/il2cpp/Managed/UnityEngine*.dll" Private="false"/></ItemGroup></Project>

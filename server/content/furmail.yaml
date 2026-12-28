@@ -1,0 +1,54 @@
+# FurMail: the messages in the game's inbox, in the order they arrive.
+#
+# To add one, copy this block to the end of the file and remove the # signs:
+#
+# - id: happy-new-year        # any name of your own: small letters, digits and dashes.
+#                             # The game remembers read messages by it, so don't change it later.
+#   from: BEE-BOH             # NOO-BOO, BEE-BOH, DAY-BOO, TOH-DOH, LOO-DAH,
+#                             # WAY-TOH, AH-DOO, DOO-KAH, KEE-DAH or MAY-TAH
+#   date: 2027-01-01          # for your own reference: the game shows the day it got the message
+#   subject: "Happy New Year!"
+#   body: "Dance with your Furblings all night!"
+#                             # Plain text. The box fits 3 lines of subject and 14 of body.
+#
+#   # The rest is optional.
+#   only_if:                  # everything listed must be true
+#     min_babies: 5           # grown-up Furblings
+#     min_tribes: 1           # completed tribes
+#     golden_baby: true       # has a golden Furbling
+#     has_furby: true         # true: has a Furby toy, false: plays without one
+#   translations:             # DEU DNK ESP FIN FRA ITA NLD NOR POL PRT BRP RUS SWE TUR
+#     POL:                    # players in other languages get the English text
+#       subject: "Szczęśliwego Nowego Roku!"
+#       body: "Tańcz z Furbisiami całą noc!"
+#
+# Removing a message here also removes it from players' inboxes.
+# The first messages have long IDs because they are older than this file.
+
+- id: 04ad7a3b-6931-4d25-9c47-3f18bd5d24b3
+  from: NOO-BOO
+  date: 2026-12-28
+  subject: "We are back!"
+  body: "The mail works again! This message came from the Furby Boom Revived server."
+
+- id: 9ae261e0-c5c7-4fba-ba58-8cecf1ba9906
+  from: DAY-BOO
+  date: 2026-12-28
+  subject: "Free shopping"
+  body: "Everything in the shop that used to cost real money is now free."
+
+- id: 213223da-d2d5-4d12-a824-0c5bb3fefb5f
+  from: KEE-DAH
+  date: 2026-12-28
+  subject: "New neighbour!"
+  body: "Your first Furbling is grown up and has moved to the city. Go and visit!"
+  only_if:
+    min_babies: 1
+
+- id: c798ca3a-921e-4733-8c82-97dcd2b7d75f
+  from: LOO-DAH
+  date: 2026-12-28
+  subject: "Golden!"
+  body: "You have a golden Furbling! Very few players ever see one."
+  only_if:
+    golden_baby: true

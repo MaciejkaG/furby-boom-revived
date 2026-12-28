@@ -35,6 +35,7 @@ cd server && go test ./... && go run .
 |---|---|---|
 | `-addr` | `127.0.0.1:8080` | Where to listen |
 | `-content` | built in | Folder to use instead of the built-in `content/` |
+| `-furmail` | from the content | FurMail file to use instead. The Docker image sets it to `/furmail.yaml`. |
 | `-country-header` | `CF-IPCountry` | Header in which the proxy gives the visitor's country. Cloudflare sends this one. |
 | `-default-country` | `US` | Answer when that header is missing |
 | `-obb-dir` | off | Folder with Android files, as `<branch>/main.<n>.com.hasbro.furbyboom.obb` |
@@ -83,12 +84,32 @@ Edit the files in `server/content/`, run the tests, then build again. Mistakes s
 |---|---|
 | `gameconfig.json` | Hatching times and prices, fast forward rules, banners, countries where the shop works |
 | `products.json` | The four shop items. Prices must be 0. |
-| `messages.json` | FurMail. `ENG` is required and is used for missing languages. `minBabies` and `needGoldenBaby` limit who gets a message. A new message needs a new `id`; the game remembers IDs it has seen. |
+| `furmail.yaml` | FurMail, see below |
 | `banners/` | Banner pictures (PNG) |
 
 Differences from the defaults inside the game: the shop and banners are allowed in every country, and the banners are the ones made for this project.
 
 The game downloads the settings at start and stores them in the selected save. A banner appears on every fifth visit, only in saves without a toy and with "Disable Ads" off.
+
+### Writing FurMail
+
+`furmail.yaml` holds the messages as plain text; the server converts them to what the game expects. A message needs only this:
+
+```yaml
+- id: happy-new-year
+  from: BEE-BOH
+  date: 2027-01-01
+  subject: "Happy New Year!"
+  body: "Dance with your Furblings all night!"
+```
+
+The comments at the top of [the file](../server/content/furmail.yaml) list the senders, the conditions (`only_if`) and the translations. The game remembers read messages by `id`: keep it when fixing a typo, change it to make the message new again. A message removed from the file also disappears from players' inboxes.
+
+With Docker there is no need to build anything:
+
+1. Copy `server/content/furmail.yaml` next to `compose.yaml` and edit it. It replaces the built-in messages, so keep the ones you still want. The file must be readable by everyone (`chmod 644`), because the server doesn't run as root.
+2. Remove the `#` in front of `volumes` in `compose.yaml` and run `docker compose up -d`.
+3. After later edits, run `docker compose restart`. If the file has a mistake, the server doesn't start, and `docker compose logs` says which message is wrong.
 
 ## Purchases
 

@@ -158,6 +158,48 @@ func TestFurMail(t *testing.T) {
 	}
 }
 
+func TestFurMailFile(t *testing.T) {
+	const start = "- id: hello\n  from: BEE-BOH\n  date: 2027-01-01\n  subject: Hi\n"
+	const good = start + "  body: |\n    One\n    Two\n"
+	messages, err := parseFurMail([]byte(good + "  only_if: {has_furby: false}\n  translations:\n    POL: {subject: Cześć, body: Hej}\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &content{messages: messages}
+	if got := c.messagesFor("ENG", targetGroup{IsFurbyUser: true}); len(got) != 0 {
+		t.Errorf("a toy owner got %+v", got)
+	}
+	pol := c.messagesFor("POL", targetGroup{IsNonFurbyUser: true})
+	deu := c.messagesFor("DEU", targetGroup{IsNonFurbyUser: true})
+	if len(pol) != 1 || pol[0].LanguageCode != "POL" || unbase64(t, pol[0].Subject) != "Cześć" {
+		t.Errorf("Polish: %+v", pol)
+	}
+	if len(deu) != 1 || deu[0].LanguageCode != "ENG" || unbase64(t, deu[0].Body) != "One\nTwo" || deu[0].Created != "2027-01-01T00:00:00.000Z" {
+		t.Errorf("German: %+v", deu)
+	}
+	// A different result would mark every read message as new.
+	if id := pol[0].MessageID; id != "74ccd3e7-aa7c-5dd7-8e35-5431a2476263" || !guid.MatchString(id) {
+		t.Errorf("MessageId = %s", id)
+	}
+
+	if m, err := parseFurMail([]byte("# nothing\n")); err != nil || len(m) != 0 {
+		t.Errorf("only comments: %v, %v", m, err)
+	}
+	for name, bad := range map[string]string{
+		"no body":          start,
+		"same id twice":    good + good,
+		"id with a space":  strings.Replace(good, "hello", "hello you", 1),
+		"no date":          strings.Replace(good, "  date: 2027-01-01\n", "", 1),
+		"unknown language": good + "  translations:\n    PLN: {subject: a, body: b}\n",
+		"half translated":  good + "  translations:\n    POL: {subject: a}\n",
+		"second document":  good + "---\n" + good,
+	} {
+		if _, err := parseFurMail([]byte(bad)); err == nil {
+			t.Errorf("%s was accepted", name)
+		}
+	}
+}
+
 func TestUnusedByFurbyBoom(t *testing.T) {
 	s := testServer(t)
 	data := post[map[string]string](t, s, "/api/v1/gamedata/1/iOS/27/box/file.json", `{"RequestId":"abc"}`)
@@ -212,8 +254,8 @@ func TestContentMistakesAreRefused(t *testing.T) {
 		{"gameconfig.json", `FurbyIAPBundle4`, `FurbyIAPBundle5`},
 		{"products.json", `com.hasbro.FurbyBoom.FurbyIAPBundle1`, `com.example.FurbyIAPBundle1`},
 		{"products.json", `"USD": 0`, `"USD": 1`},
-		{"messages.json", `NOO-BOO`, `NOBODY`},
-		{"messages.json", `"ENG"`, `"USA"`},
+		{"furmail.yaml", `from: NOO-BOO`, `from: NOBODY`},
+		{"furmail.yaml", `min_babies: 1`, `min_babys: 1`},
 	} {
 		m := fstest.MapFS{}
 		fs.WalkDir(files, ".", func(p string, d fs.DirEntry, err error) error {

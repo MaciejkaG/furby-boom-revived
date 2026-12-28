@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,7 +10,6 @@ import (
 	"path"
 	"regexp"
 	"strings"
-	"time"
 )
 
 // content is everything the server can be asked for. It is read and checked once, at start,
@@ -50,18 +48,11 @@ func loadContent(files fs.FS) (*content, error) {
 		names[p.Name] = true
 	}
 
-	if err := readJSON(files, "messages.json", &c.messages); err != nil {
+	if raw, err = fs.ReadFile(files, "furmail.yaml"); err != nil {
 		return nil, err
 	}
-	ids := map[string]bool{}
-	for _, m := range c.messages {
-		if err := m.check(); err != nil {
-			return nil, fmt.Errorf("messages.json: %w", err)
-		}
-		if ids[m.ID] {
-			return nil, fmt.Errorf("messages.json: %s is used twice", m.ID)
-		}
-		ids[m.ID] = true
+	if c.messages, err = parseFurMail(raw); err != nil {
+		return nil, fmt.Errorf("furmail.yaml: %w", err)
 	}
 
 	pictures, err := fs.Glob(files, "banners/*.png")
@@ -234,99 +225,4 @@ func (p product) check() error {
 		return fmt.Errorf("%s: prices must be 0, the game shows every item as free", p.Name)
 	}
 	return nil
-}
-
-// targetGroup mirrors Furby/Scripts/FurMail/TargetGroupInformation.cs.
-type targetGroup struct {
-	Language                string
-	NumberOfUniqueBabies    int
-	NumberOfTribesCompleted int
-	HasGoldenBaby           bool
-	IsFurbyUser             bool
-	IsNonFurbyUser          bool
-}
-
-// message is one entry of messages.json. All conditions that are set must hold.
-type message struct {
-	ID       string          `json:"id"`
-	Sender   string          `json:"sender"`
-	Created  time.Time       `json:"created"`
-	Modified time.Time       `json:"modified"`
-	Priority int             `json:"priority"`
-	Text     map[string]text `json:"text"` // by the game's language code; ENG is required
-
-	MinBabies      int  `json:"minBabies"`
-	MinTribes      int  `json:"minTribes"`
-	NeedGoldenBaby bool `json:"needGoldenBaby"`
-	OnlyWithFurby  bool `json:"onlyWithFurby"`
-	OnlyNoFurby    bool `json:"onlyNoFurby"`
-}
-
-type text struct {
-	Subject string `json:"subject"`
-	Body    string `json:"body"`
-}
-
-// senders are the Furbies the inbox has portraits for (FurMailMediator in the FurMail scene).
-var senders = map[string]bool{
-	"NOO-BOO": true, "BEE-BOH": true, "DAY-BOO": true, "TOH-DOH": true, "LOO-DAH": true,
-	"WAY-TOH": true, "AH-DOO": true, "DOO-KAH": true, "KEE-DAH": true, "MAY-TAH": true,
-}
-
-func (m message) check() error {
-	switch {
-	case !guid.MatchString(m.ID):
-		return fmt.Errorf("%q is not a GUID", m.ID)
-	case !senders[m.Sender]:
-		return fmt.Errorf("%s: the game has no sender %q", m.ID, m.Sender)
-	case m.Created.IsZero() || m.Modified.IsZero():
-		return fmt.Errorf("%s: created and modified are required", m.ID)
-	case m.Text["ENG"].Subject == "" || m.Text["ENG"].Body == "":
-		return fmt.Errorf("%s: English text is required", m.ID)
-	}
-	return nil
-}
-
-func (m message) isFor(t targetGroup) bool {
-	return t.NumberOfUniqueBabies >= m.MinBabies &&
-		t.NumberOfTribesCompleted >= m.MinTribes &&
-		(t.HasGoldenBaby || !m.NeedGoldenBaby) &&
-		(t.IsFurbyUser || !m.OnlyWithFurby) &&
-		(t.IsNonFurbyUser || !m.OnlyNoFurby)
-}
-
-// furMailMessage mirrors Furby/Scripts/FurMail/FurMailServerMessage.cs.
-type furMailMessage struct {
-	MessageID    string `json:"MessageId"`
-	Subject      string `json:"MessageSubject_Base64_UTF8"`
-	Body         string `json:"MessageBody_Base64_UTF8"`
-	LanguageCode string
-	TemplateName string
-	Created      string
-	LastModified string
-	Priority     int
-}
-
-func (c *content) messagesFor(language string, t targetGroup) []furMailMessage {
-	out := []furMailMessage{} // never nil: the game can't handle null here
-	for _, m := range c.messages {
-		if !m.isFor(t) {
-			continue
-		}
-		lang, txt := language, m.Text[language]
-		if txt.Subject == "" || txt.Body == "" {
-			lang, txt = "ENG", m.Text["ENG"]
-		}
-		out = append(out, furMailMessage{
-			MessageID:    m.ID,
-			Subject:      base64.StdEncoding.EncodeToString([]byte(txt.Subject)),
-			Body:         base64.StdEncoding.EncodeToString([]byte(txt.Body)),
-			LanguageCode: lang,
-			TemplateName: m.Sender,
-			Created:      m.Created.UTC().Format(dateFormat),
-			LastModified: m.Modified.UTC().Format(dateFormat),
-			Priority:     m.Priority,
-		})
-	}
-	return out
 }

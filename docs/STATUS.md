@@ -16,6 +16,7 @@ Seen working on the phone:
 | Bath and juice bar | Start to finish, including score and reward |
 | Mini-games | Furball, Hide & Seek and Singalong start and respond to touch |
 | Menus | Settings, How to Play, city picker, city towers, shop opens |
+| Leaving the app | The dashboard stays open when you switch to another app for 30 seconds and come back (build 23). It used to jump to the title screen. |
 | Tutorial videos | Play with captions and a close button |
 | Disable Ads | New option in Settings > Preferences, not in the original. One setting for all saves (`GlobalGameData.m_AdsDisabled`, off by default), kept across a restart. The "Buy Furby Boom" adverts on the dashboard and toy choice screens disappear, and 20 screen changes showed no loading-screen advert. Buy buttons inside dialogs stay. |
 
@@ -32,7 +33,7 @@ Seen in the iOS Simulator with the game talking to the server in `server/`, runn
 | Banner | Appears on the title screen at the fifth visit |
 | Server unreachable | The game starts and plays as offline |
 
-On the phone (build 21), the game starts and plays with networking on, connects over HTTPS and keeps its saves. The real address didn't run this server yet (it answered 404), so **no online feature has been seen working on the phone**.
+On the phone, the game starts and plays with networking on, connects over HTTPS and keeps its saves. **FurMail works there with the real server** at `furbyserver.gomola.dev`: the button lit up and a message opened. The other online features have not been seen on the phone yet.
 
 ## Doesn't work
 
@@ -45,8 +46,10 @@ The original armv7 ComAir code still has its symbol names and is about 50 small 
 
 ## Not tested
 
-- **Version label.** The title screen should show `v1.9.0-R1`. The number after R is `FurbyRevived.Version`.
-- **Online features on the phone with the real server.** Needs `server/` running at `furbyserver.gomola.dev`. See [SERVER.md](SERVER.md).
+- **Closing the "Play the game to level up" popup** on the dashboard. Taps on it could be lost; fixed in `TutorialInstructionBox.cs`, not yet seen on the phone. It appears once per save, so it needs a save that has not reached it.
+- **QR scanner fixes.** The first visit said the device had no camera while iOS was still asking for permission, and the picture was mirrored. Fixed in `EggHuntFlow.cs`, `EggProductUnlockingLogic.cs` and `ChangeTextureOnMessage.cs`, not yet seen on the phone. The permission question only comes back after a reinstall or a reset of all location and privacy settings. Reading a real code is untested too.
+- **Leaving the app for hours.** iOS may still close the game to free memory. It then starts from the title screen, with the save intact. Toy choice and the save slot screen got the same fix as the dashboard but were not checked.
+- **Online features other than FurMail on the phone with the real server.** See [SERVER.md](SERVER.md).
 - **Other online parts:** "Restore Purchases", tapping the banner, the iPad banner, the two larger fast forward packs, mail for players with a baby or a golden baby, and a server that is very slow instead of down.
 - **A first hatch in one go.** The first hatch in a save should play a video and then open naming. Hatching works, naming works, and other videos finish properly, but the full sequence has not been seen since the video fix. Needs a new save.
 - **Loading-screen adverts after the position fix.** The artwork sat 40 units too low, leaving a black strip with the heading in it. Fixed in `UpsellMessagingHandler.cs`, not yet seen on the phone. The offset is in the original data too, so this is a deliberate difference. An advert appears about every tenth screen change in a save without a toy; there are three.
@@ -54,7 +57,7 @@ The original armv7 ComAir code still has its symbol names and is about 50 small 
 - **Parts of "Disable Ads":** the Crystal popup staying away at every 20th dashboard visit, turning ads back on in build 18, and the label text in 18 languages (not checked by native speakers).
 - Any mini-game played to its end
 - Toilet flush, sending eggs as gifts, buying from the shop, decorating anything except wallpaper
-- QR scanner, voice changer, translator and dictionary
+- Voice changer, translator and dictionary
 - Neighbourhoods beyond the first one; seasonal and crystal themes
 - Sound quality. Only volume was checked.
 - iPads, other iPhones, and older iOS versions. The build allows iOS 15 and later.

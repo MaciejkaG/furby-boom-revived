@@ -9,3 +9,6 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    # To write your own FurMail, put a furmail.yaml next to this file and remove the # below.
+    # After editing it: docker compose restart
+    # volumes: ["./furmail.yaml:/furmail.yaml:ro"]

@@ -41,6 +41,18 @@ Unity 2022 renamed some particle settings but does not update animation clips th
 
 Fixed only in the four hose clips (`VFX_Hose_*`). About 80 other clips still use the old names; `grep -rlE "EmissionModule\.rate\.|ShapeModule\.radius\s*$" --include="*.anim" port/Assets` lists them.
 
+### Two colliders in the same place
+
+When two colliders overlap exactly, which one a raycast reports first is not defined. In a test of the popup below, one copy lost all 400 taps and an identical one lost none. NGUI sends the tap only to that object, not to its parents.
+
+The "Play the game to level up" popup on the dashboard copies a child's collider onto itself, so both sit in one place, and only the popup itself closes on a tap. `TutorialInstructionBox.cs` now turns the child's collider off after copying it. No other tutorial popup uses its own child as the target.
+
+### Camera
+
+`WebCamTexture.devices` is empty until the player has allowed the camera, and asking for the list is what opens the permission dialog. Code that checks the list straight away concludes there is no camera. Wait for `Application.RequestUserAuthorization(UserAuthorization.WebCam)` first.
+
+On Metal, camera textures are upside down (`videoVerticallyMirrored`). Rotated to portrait, that looks like a left-right mirror. `ChangeTextureOnMessage.cs` flips the texture coordinates. `GetPixels32` already returns the right way up, so the code that reads QR codes needs no flip.
+
 ### Duplicate IDs in a file
 
 Unity 4 accepted two objects with the same ID in one prefab. Unity 2022 then drops the whole asset without a clear message. The audio system, `FabricAudio.prefab`, disappeared this way. `tools/recovery/dupids.py` finds duplicates.
@@ -68,6 +80,7 @@ Some coroutines lost variables captured by lambdas. Five files were repaired by 
 | Apple purchases | `Unibill/Impl/FurbyFreeStore.cs`: everything is free and Apple is not involved |
 | Skipped certificate checks in `WWWHttpRequest.cs` | Removed. iOS checks the certificate. |
 | Analytics | Off |
+| Jump to the title screen when leaving the app | Removed from `FurbyScreenSwitcher.cs`. The original did it on five screens, including the dashboard, to look for the toy again. |
 
 Details that matter when changing these:
 

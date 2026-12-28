@@ -26,6 +26,7 @@ var embedded embed.FS
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "address to listen on")
 	contentDir := flag.String("content", "", "folder to use instead of the built-in content")
+	furMail := flag.String("furmail", "", "FurMail file to use instead of the one in the content folder")
 	countryHeader := flag.String("country-header", "CF-IPCountry", "request header in which the proxy puts the visitor's country")
 	defaultCountry := flag.String("default-country", "US", "country code to answer when the proxy doesn't give one")
 	obbDir := flag.String("obb-dir", "", "folder with Android .obb files (empty: none are served)")
@@ -41,6 +42,15 @@ func main() {
 	content, err := loadContent(files)
 	if err != nil {
 		log.Fatalf("content: %v", err)
+	}
+	if *furMail != "" {
+		raw, err := os.ReadFile(*furMail)
+		if err != nil {
+			log.Fatalf("-furmail: %v", err)
+		}
+		if content.messages, err = parseFurMail(raw); err != nil {
+			log.Fatalf("%s: %v", *furMail, err)
+		}
 	}
 	if countryCode(*defaultCountry) == "" {
 		log.Fatalf("-default-country: %q is not a two-letter country code", *defaultCountry)
